@@ -42,6 +42,8 @@ engine = True
 clock = pygame.time.Clock()
 
 while engine:
+    shape2_appeared = random.choice([True, False])
+    shape3_appeared = random.choice([True, False]) if shape2_appeared else False
     shapetype1 = random.randint(1, 4)
     shapetype2 = random.randint(1, 4)
     shapetype3 = random.randint(1, 4)
@@ -146,13 +148,14 @@ while engine:
                     score += 1
                 else:
                     shapes_on_ground += 1
-                x1 = random.randint(0, 400)
-                x2 = random.randint(0, 400)
-                x3 = random.randint(0, 400)
-                y1 = 0
-                y2 = 0
-                y3 = 0
+                
                 if shape_amount == 1:
+                    x1 = random.randint(0, 400)
+                    x2 = random.randint(0, 400)
+                    x3 = random.randint(0, 400)
+                    y1 = 0
+                    y2 = 0
+                    y3 = 0
                     break
                 else:
                     shape_amount -= 1
@@ -161,13 +164,14 @@ while engine:
                     score += 1
                 else:
                     shapes_on_ground += 1
-                x1 = random.randint(0, 400)
-                x2 = random.randint(0, 400)
-                x3 = random.randint(0, 400)
-                y1 = 0
-                y2 = 0
-                y3 = 0
+                
                 if shape_amount == 1:
+                    x1 = random.randint(0, 400)
+                    x2 = random.randint(0, 400)
+                    x3 = random.randint(0, 400)
+                    y1 = 0
+                    y2 = 0
+                    y3 = 0
                     break
                 else:
                     shape_amount -= 1
@@ -176,13 +180,14 @@ while engine:
                     score += 1
                 else:
                     shapes_on_ground += 1
-                    x1 = random.randint(0, 400)
-                    x2 = random.randint(0, 400)
-                    x3 = random.randint(0, 400)
-                    y1 = 0
-                    y2 = 0
-                    y3 = 0
+                    
                     if shape_amount == 1:
+                        x1 = random.randint(0, 400)
+                        x2 = random.randint(0, 400)
+                        x3 = random.randint(0, 400)
+                        y1 = 0
+                        y2 = 0
+                        y3 = 0
                         break
                     else:
                         shape_amount -= 1
