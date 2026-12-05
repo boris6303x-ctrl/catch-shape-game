@@ -38,6 +38,7 @@ def count_shapes():
         shape_amount += 1
     return shape_amount
 
+
 def draw_shape(shapetype, colour, x, y):
     if shapetype == 1:
         pygame.draw.rect(screen, colour, [x, y, 20, 20])
@@ -47,6 +48,16 @@ def draw_shape(shapetype, colour, x, y):
         pygame.draw.rect(screen, colour, [x, y, 20, 10])
     if shapetype == 4:
         pygame.draw.polygon(screen, colour, [(0+x, 20+y), (10+x, 0+y), (20+x, 20+y)])
+
+
+def reset_coordinates():
+    x1 = random.randint(0, 400)
+    x2 = random.randint(0, 400)
+    x3 = random.randint(0, 400)
+    y1 = 0
+    y2 = 0
+    y3 = 0
+
 
 def main():
     global game_over, x1, y1, x2, y2, x3, y3, speed_increment, score, shapes_on_ground, shape2_appeared, shape3_appeared
@@ -126,7 +137,8 @@ def main():
                 if shape_amount == 3:
                     y2 += speed_increment
                     y3 += speed_increment
-                
+
+                # impossible to build one function: break must be inside the loop
                 if y1 >= 400 or ((y1 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x1 <= BASKET_POS[0]+50)):
                     if (y1 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x1 <= BASKET_POS[0]+50):
                         score += 1
@@ -134,12 +146,7 @@ def main():
                         shapes_on_ground += 1
                     
                     if shape_amount == 1:
-                        x1 = random.randint(0, 400)
-                        x2 = random.randint(0, 400)
-                        x3 = random.randint(0, 400)
-                        y1 = 0
-                        y2 = 0
-                        y3 = 0
+                        reset_coordinates()
                         break
                     else:
                         shape_amount -= 1
@@ -150,12 +157,7 @@ def main():
                         shapes_on_ground += 1
                     
                     if shape_amount == 1:
-                        x1 = random.randint(0, 400)
-                        x2 = random.randint(0, 400)
-                        x3 = random.randint(0, 400)
-                        y1 = 0
-                        y2 = 0
-                        y3 = 0
+                        reset_coordinates()
                         break
                     else:
                         shape_amount -= 1
@@ -166,12 +168,7 @@ def main():
                         shapes_on_ground += 1
                         
                         if shape_amount == 1:
-                            x1 = random.randint(0, 400)
-                            x2 = random.randint(0, 400)
-                            x3 = random.randint(0, 400)
-                            y1 = 0
-                            y2 = 0
-                            y3 = 0
+                            reset_coordinates()
                             break
                         else:
                             shape_amount -= 1
