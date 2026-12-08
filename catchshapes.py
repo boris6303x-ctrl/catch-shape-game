@@ -96,11 +96,13 @@ def main():
                     elif event.key == pygame.K_RIGHT or event.key == pygame.K_e:
                         BASKET_POS[0] += 20
                     elif (event.key == pygame.K_EQUALS or event.key == pygame.K_PLUS) and speed_increment != 20:
+                        # decrease_speed()
                         while True:
                             speed_increment += 1
                             if 200 % speed_increment == 0:
                                 break
                     elif (event.key == pygame.K_MINUS or event.key == pygame.K_UNDERSCORE) and speed_increment != 1:
+                        # decrease_speed()
                         while True:
                             speed_increment -= 1
                             if 200 % speed_increment == 0:
@@ -118,6 +120,7 @@ def main():
             # print(colour)
             
             if game_over:
+                # display_game_over()
                 screen.blit(monospace_bold.render("GAME OVER", True, RED), (135, 100))
                 screen.blit(monospace.render(f"Score: {score}", True, BLACK), (135, 150))
                 screen.blit(monospace_small.render("Press SPACE to try again\nOr press ESCAPE or close the window to quit", True, BLACK))
@@ -140,6 +143,7 @@ def main():
 
                 # impossible to build one function: break must be inside the loop
                 if y1 >= 400 or ((y1 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x1 <= BASKET_POS[0]+50)):
+                    # increase_score(x, y)
                     if (y1 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x1 <= BASKET_POS[0]+50):
                         score += 1
                     else:
@@ -176,6 +180,7 @@ def main():
             
             pygame.display.flip()
             clock.tick(60)
+            # detect_game_over()
             if shapes_on_ground == 5:
                 game_over = True
 
