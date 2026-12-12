@@ -26,9 +26,29 @@ x3 = random.randint(0, 400)
 y1 = 0
 y2 = 0
 y3 = 0
+colour1 = "#000000"
+colour2 = "#000000"
+colour3 = "#000000"
 
 shape2_appeared = random.choice([True, False])
 shape3_appeared = random.choice([True, False]) if shape2_appeared else False
+
+def set_colours():
+    global colour1, colour2, colour3
+    colour1 = list(str(hex(random.randint(0x000000, 0xffffff))).replace("0x", "#"))
+    if len(colour1) < 7:
+        colour1.insert(1, "0"*(7-len(colour1)))
+    colour1 = ''.join(colour1)
+
+    colour2 = list(str(hex(random.randint(0x000000, 0xffffff))).replace("0x", "#"))
+    if len(colour2) < 7:
+        colour2.insert(1, "0"*(7-len(colour2)))
+    colour2 = ''.join(colour2)
+
+    colour3 = list(str(hex(random.randint(0x000000, 0xffffff))).replace("0x", "#"))
+    if len(colour3) < 7:
+        colour3.insert(1, "0"*(7-len(colour3)))
+    colour3 = ''.join(colour3)
 
 def count_shapes():
     shape_amount = 1
@@ -38,6 +58,24 @@ def count_shapes():
         shape_amount += 1
     return shape_amount
 
+def increase_speed():
+    global speed_increment
+    while True:
+        speed_increment += 1
+        if 200 % speed_increment == 0:
+            break
+
+def decrease_speed():
+    global speed_increment
+    while True:
+        speed_increment -= 1
+        if 200 % speed_increment == 0:
+            break
+
+def display_game_over():
+    screen.blit(monospace_bold.render("GAME OVER", True, RED), (135, 100))
+    screen.blit(monospace.render(f"Score: {score}", True, BLACK), (135, 150))
+    screen.blit(monospace_small.render("Press SPACE to try again\nOr press ESCAPE or close the window to quit", True, BLACK))
 
 def draw_shape(shapetype, colour, x, y):
     if shapetype == 1:
@@ -51,6 +89,7 @@ def draw_shape(shapetype, colour, x, y):
 
 
 def reset_coordinates():
+    global x1, x2, x3, y1, y2, y3
     x1 = random.randint(0, 400)
     x2 = random.randint(0, 400)
     x3 = random.randint(0, 400)
@@ -60,7 +99,7 @@ def reset_coordinates():
 
 
 def main():
-    global game_over, x1, y1, x2, y2, x3, y3, speed_increment, score, shapes_on_ground, shape2_appeared, shape3_appeared
+    global game_over, x1, y1, x2, y2, x3, y3, speed_increment, score, shapes_on_ground, shape2_appeared, shape3_appeared, colour1, colour2, colour3, shapetype1, shapetype2, shapetype3
 
     engine = True
     clock = pygame.time.Clock()
@@ -71,19 +110,8 @@ def main():
         shapetype1 = random.randint(1, 4)
         shapetype2 = random.randint(1, 4)
         shapetype3 = random.randint(1, 4)
-        colour1 = list(str(hex(random.randint(0x000000, 0xffffff))).replace("0x", "#"))
-        if len(colour1) < 7:
-            colour1.insert(1, "0"*(7-len(colour1)))
-        colour1 = ''.join(colour1)
-        colour2 = list(str(hex(random.randint(0x000000, 0xffffff))).replace("0x", "#"))
-        if len(colour2) < 7:
-            colour2.insert(1, "0"*(7-len(colour2)))
-        colour2 = ''.join(colour2)
-        colour3 = list(str(hex(random.randint(0x000000, 0xffffff))).replace("0x", "#"))
-        if len(colour3) < 7:
-            colour3.insert(1, "0"*(7-len(colour3)))
-        colour3 = ''.join(colour3)
-        
+        set_colours()
+
         shape_amount = count_shapes()
         
         while engine:
@@ -96,13 +124,13 @@ def main():
                     elif event.key == pygame.K_RIGHT or event.key == pygame.K_e:
                         BASKET_POS[0] += 20
                     elif (event.key == pygame.K_EQUALS or event.key == pygame.K_PLUS) and speed_increment != 20:
-                        # decrease_speed()
+                        increase_speed()
                         while True:
                             speed_increment += 1
                             if 200 % speed_increment == 0:
                                 break
                     elif (event.key == pygame.K_MINUS or event.key == pygame.K_UNDERSCORE) and speed_increment != 1:
-                        # decrease_speed()
+                        decrease_speed()
                         while True:
                             speed_increment -= 1
                             if 200 % speed_increment == 0:
@@ -117,13 +145,11 @@ def main():
 
             
             screen.fill(WHITE)
+            # If there is a bug with colours, uncomment this line:
             # print(colour)
             
             if game_over:
-                # display_game_over()
-                screen.blit(monospace_bold.render("GAME OVER", True, RED), (135, 100))
-                screen.blit(monospace.render(f"Score: {score}", True, BLACK), (135, 150))
-                screen.blit(monospace_small.render("Press SPACE to try again\nOr press ESCAPE or close the window to quit", True, BLACK))
+                display_game_over()
             else:
                 draw_shape(shapetype1, colour1, x1, y1)
                 if shape_amount == 2:
@@ -177,11 +203,14 @@ def main():
                         else:
                             shape_amount -= 1
                 screen.blit(monospace_small.render(f"Score: {score}\nSpeed: {speed_increment}", True, BLACK))
+
+            # If there is a bug with the variables in your code, uncomment this line:"""
+            # print(game_over, x1, y1, x2, y2, x3, y3, speed_increment, score, shapes_on_ground, shape2_appeared, shape3_appeared, colour1, colour2, colour3, shapetype1, shapetype2, shapetype3)
             
             pygame.display.flip()
             clock.tick(60)
             # detect_game_over()
-            if shapes_on_ground == 5:
+            if shapes_on_ground >= 5:
                 game_over = True
 
     pygame.quit()
