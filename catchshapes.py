@@ -26,12 +26,23 @@ x3 = random.randint(0, 400)
 y1 = 0
 y2 = 0
 y3 = 0
+shape2_appeared = random.choice([True, False])
+shape3_appeared = random.choice([True, False]) if shape2_appeared else False
+shapetype1 = 0
+shapetype2 = 0
+shapetype3 = 0
 colour1 = "#000000"
 colour2 = "#000000"
 colour3 = "#000000"
 
-shape2_appeared = random.choice([True, False])
-shape3_appeared = random.choice([True, False]) if shape2_appeared else False
+def set_shapes():
+    global shape2_appeared, shape3_appeared, shapetype1, shapetype2, shapetype3
+    shape2_appeared = random.choice([True, False])
+    shape3_appeared = random.choice([True, False]) if shape2_appeared else False
+    shapetype1 = random.randint(1, 4)
+    shapetype2 = random.randint(1, 4)
+    shapetype3 = random.randint(1, 4)
+
 
 def set_colours():
     global colour1, colour2, colour3
@@ -50,6 +61,7 @@ def set_colours():
         colour3.insert(1, "0"*(7-len(colour3)))
     colour3 = ''.join(colour3)
 
+
 def count_shapes():
     shape_amount = 1
     if shape2_appeared:
@@ -58,12 +70,14 @@ def count_shapes():
         shape_amount += 1
     return shape_amount
 
+
 def increase_speed():
     global speed_increment
     while True:
         speed_increment += 1
         if 200 % speed_increment == 0:
             break
+
 
 def decrease_speed():
     global speed_increment
@@ -72,10 +86,12 @@ def decrease_speed():
         if 200 % speed_increment == 0:
             break
 
+
 def display_game_over():
     screen.blit(monospace_bold.render("GAME OVER", True, RED), (135, 100))
     screen.blit(monospace.render(f"Score: {score}", True, BLACK), (135, 150))
     screen.blit(monospace_small.render("Press SPACE to try again\nOr press ESCAPE or close the window to quit", True, BLACK))
+
 
 def draw_shape(shapetype, colour, x, y):
     if shapetype == 1:
@@ -86,6 +102,27 @@ def draw_shape(shapetype, colour, x, y):
         pygame.draw.rect(screen, colour, [x, y, 20, 10])
     if shapetype == 4:
         pygame.draw.polygon(screen, colour, [(0+x, 20+y), (10+x, 0+y), (20+x, 20+y)])
+
+def fall_shapes(num_shapes):
+    global y1, y2, y3, speed_increment
+    y1 += speed_increment
+    if num_shapes == 2:
+        y2 += speed_increment
+    if num_shapes == 3:
+        y2 += speed_increment
+        y3 += speed_increment
+
+
+def touching_basket(x, y):
+    return (y == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x <= BASKET_POS[0]+50)
+
+
+def increase_score(x, y):
+    global score, shapes_on_ground
+    if touching_basket(x, y):
+        score += 1
+    else:
+        shapes_on_ground += 1
 
 
 def reset_coordinates():
@@ -98,6 +135,12 @@ def reset_coordinates():
     y3 = 0
 
 
+def detect_game_over():
+    global game_over
+    if shapes_on_ground >= 5:
+        game_over = True
+
+
 def main():
     global game_over, x1, y1, x2, y2, x3, y3, speed_increment, score, shapes_on_ground, shape2_appeared, shape3_appeared, colour1, colour2, colour3, shapetype1, shapetype2, shapetype3
 
@@ -105,11 +148,7 @@ def main():
     clock = pygame.time.Clock()
 
     while engine:
-        shape2_appeared = random.choice([True, False])
-        shape3_appeared = random.choice([True, False]) if shape2_appeared else False
-        shapetype1 = random.randint(1, 4)
-        shapetype2 = random.randint(1, 4)
-        shapetype3 = random.randint(1, 4)
+        set_shapes()
         set_colours()
 
         shape_amount = count_shapes()
@@ -125,16 +164,8 @@ def main():
                         BASKET_POS[0] += 20
                     elif (event.key == pygame.K_EQUALS or event.key == pygame.K_PLUS) and speed_increment != 20:
                         increase_speed()
-                        while True:
-                            speed_increment += 1
-                            if 200 % speed_increment == 0:
-                                break
                     elif (event.key == pygame.K_MINUS or event.key == pygame.K_UNDERSCORE) and speed_increment != 1:
                         decrease_speed()
-                        while True:
-                            speed_increment -= 1
-                            if 200 % speed_increment == 0:
-                                break
                     elif event.key == pygame.K_SPACE and game_over == True:
                         score = 0
                         shapes_on_ground = 0
@@ -159,43 +190,28 @@ def main():
                     draw_shape(shapetype3, colour3, x3, y3)
 
                 pygame.draw.rect(screen, BROWN, [BASKET_POS[0], BASKET_POS[1], 100, 50])
-                
-                y1 += speed_increment
-                if shape_amount == 2:
-                    y2 += speed_increment
-                if shape_amount == 3:
-                    y2 += speed_increment
-                    y3 += speed_increment
+
+                fall_shapes(shape_amount)
 
                 # impossible to build one function: break must be inside the loop
-                if y1 >= 400 or ((y1 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x1 <= BASKET_POS[0]+50)):
-                    # increase_score(x, y)
-                    if (y1 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x1 <= BASKET_POS[0]+50):
-                        score += 1
+                if y1 >= 400 or touching_basket(x1, y1):
+                    increase_score(x1, y1)
+
+                    if shape_amount == 1:
+                        reset_coordinates()
+                        break
                     else:
-                        shapes_on_ground += 1
+                        shape_amount -= 1
+                if y2 >= 400 or touching_basket(x2, y2):
+                    increase_score(x2, y2)
                     
                     if shape_amount == 1:
                         reset_coordinates()
                         break
                     else:
                         shape_amount -= 1
-                if y2 >= 400 or ((y2 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x2 <= BASKET_POS[0]+50)):
-                    if (y2 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x2 <= BASKET_POS[0]+50):
-                        score += 1
-                    else:
-                        shapes_on_ground += 1
-                    
-                    if shape_amount == 1:
-                        reset_coordinates()
-                        break
-                    else:
-                        shape_amount -= 1
-                if y3 >= 400 or ((y3 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x3 <= BASKET_POS[0]+50)):
-                    if (y3 == BASKET_POS[1]) and (BASKET_POS[0]-50 <= x3 <= BASKET_POS[0]+50):
-                        score += 1
-                    else:
-                        shapes_on_ground += 1
+                if y3 >= 400 or touching_basket(x3, y3):
+                        increase_score(x3, y3)
                         
                         if shape_amount == 1:
                             reset_coordinates()
@@ -204,14 +220,12 @@ def main():
                             shape_amount -= 1
                 screen.blit(monospace_small.render(f"Score: {score}\nSpeed: {speed_increment}", True, BLACK))
 
-            # If there is a bug with the variables in your code, uncomment this line:"""
+            # If there is a bug with the variables in your code, uncomment this line:
             # print(game_over, x1, y1, x2, y2, x3, y3, speed_increment, score, shapes_on_ground, shape2_appeared, shape3_appeared, colour1, colour2, colour3, shapetype1, shapetype2, shapetype3)
             
             pygame.display.flip()
             clock.tick(60)
-            # detect_game_over()
-            if shapes_on_ground >= 5:
-                game_over = True
+            detect_game_over()
 
     pygame.quit()
     sys.exit()
