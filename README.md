@@ -14,7 +14,10 @@ python catchshapes.py
 - **= или +** - Увеличить скорость
 - **_ или -** - Уменьшить скорость
 - **Пробел** - повторить попытку (если проиграли)
+- **Enter** - начать игру
+- **Backspace** - вернуться в меню
 
+*********************************************************************
 
 ## (EN)
 This is a game where you catch shapes falling from the sky and put them in a brown rectangular basket. If you catch a shape, you get a point (or multiple). The game is written in Python using the Pygame library. If you want to install the Pygame library, please type `pip install pygame` at the command prompt. If this does not work, please type `pip install pygame-ce` at the command prompt. This is the perfect exercise to explore the Pygame library.
@@ -30,3 +33,5 @@ python catchshapes.py
 - **= or +** - Increment speed
 - **_ or -** - Decrement speed
 - **Space** - try again (when you lost)
+- **Enter** - start game
+- **Backspace** - go back to main menu

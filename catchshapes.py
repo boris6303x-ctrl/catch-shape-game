@@ -15,11 +15,13 @@ RED = "#ff0000"
 BLACK = "#000000"
 score = 0
 shapes_on_ground = 0
+in_menu = True
 game_over = False
 speed_increment = 1
 monospace = pygame.font.SysFont("Consolas", 20)
 monospace_bold = pygame.font.SysFont("Consolas", 24, bold=True)
 monospace_small = pygame.font.SysFont("Consolas", 16)
+monospace_title = pygame.font.SysFont("Consolas", 32, bold=True)
 x1 = random.randint(0, 400)
 x2 = random.randint(0, 400)
 x3 = random.randint(0, 400)
@@ -90,7 +92,19 @@ def decrease_speed():
 def display_game_over():
     screen.blit(monospace_bold.render("GAME OVER", True, RED), (135, 100))
     screen.blit(monospace.render(f"Score: {score}", True, BLACK), (135, 150))
-    screen.blit(monospace_small.render("Press SPACE to try again\nOr press ESCAPE or close the window to quit", True, BLACK))
+    screen.blit(monospace_small.render("Press SPACE to try again\nPress BACKSPACE to go to main menu\nOr press ESCAPE or close the window to quit", True, BLACK))
+
+
+def display_menu():
+    global score, shapes_on_ground, speed_increment, game_over, x1, y1, x2, y2, x3, y3
+    
+    game_over = False
+    score = 0
+    shapes_on_ground = 0
+    speed_increment = 1
+    reset_coordinates()
+    screen.blit(monospace_title.render("Catch\nShape\nGame", True, BLACK), (150, 50))
+    screen.blit(monospace_small.render("Press ENTER to play", True, BLACK), (110, 200))
 
 
 def draw_shape(shapetype, colour, x, y):
@@ -102,6 +116,16 @@ def draw_shape(shapetype, colour, x, y):
         pygame.draw.rect(screen, colour, [x, y, 20, 10])
     if shapetype == 4:
         pygame.draw.polygon(screen, colour, [(0+x, 20+y), (10+x, 0+y), (20+x, 20+y)])
+
+
+def reset_coordinates():
+    global x1, x2, x3, y1, y2, y3
+    x1 = random.randint(0, 400)
+    x2 = random.randint(0, 400)
+    x3 = random.randint(0, 400)
+    y1 = 0
+    y2 = 0
+    y3 = 0
 
 def fall_shapes(num_shapes):
     global y1, y2, y3, speed_increment
@@ -125,16 +149,6 @@ def increase_score(x, y):
         shapes_on_ground += 1
 
 
-def reset_coordinates():
-    global x1, x2, x3, y1, y2, y3
-    x1 = random.randint(0, 400)
-    x2 = random.randint(0, 400)
-    x3 = random.randint(0, 400)
-    y1 = 0
-    y2 = 0
-    y3 = 0
-
-
 def detect_game_over():
     global game_over
     if shapes_on_ground >= 5:
@@ -142,7 +156,7 @@ def detect_game_over():
 
 
 def main():
-    global game_over, x1, y1, x2, y2, x3, y3, speed_increment, score, shapes_on_ground, shape2_appeared, shape3_appeared, colour1, colour2, colour3, shapetype1, shapetype2, shapetype3
+    global in_menu, game_over, x1, y1, x2, y2, x3, y3, speed_increment, score, shapes_on_ground, shape2_appeared, shape3_appeared, colour1, colour2, colour3, shapetype1, shapetype2, shapetype3
 
     engine = True
     clock = pygame.time.Clock()
@@ -159,18 +173,26 @@ def main():
                     engine = False
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_LEFT or event.key == pygame.K_q:
-                        BASKET_POS[0] -= 20
+                        if not in_menu:
+                            BASKET_POS[0] -= 20
                     elif event.key == pygame.K_RIGHT or event.key == pygame.K_e:
-                        BASKET_POS[0] += 20
+                        if not in_menu:
+                            BASKET_POS[0] += 20
                     elif (event.key == pygame.K_EQUALS or event.key == pygame.K_PLUS) and speed_increment != 20:
-                        increase_speed()
+                        if not in_menu:
+                            increase_speed()
                     elif (event.key == pygame.K_MINUS or event.key == pygame.K_UNDERSCORE) and speed_increment != 1:
-                        decrease_speed()
+                        if not in_menu:
+                            decrease_speed()
                     elif event.key == pygame.K_SPACE and game_over == True:
                         score = 0
                         shapes_on_ground = 0
                         speed_increment = 1
                         game_over = False
+                    elif event.key == pygame.K_RETURN and in_menu == True:
+                        in_menu = False
+                    elif event.key == pygame.K_BACKSPACE and in_menu == False:
+                        in_menu = True
                     elif event.key == pygame.K_ESCAPE:
                         engine = False
 
@@ -179,7 +201,9 @@ def main():
             # If there is a bug with colours, uncomment this line:
             # print(colour)
             
-            if game_over:
+            if in_menu:
+                display_menu()
+            elif game_over:
                 display_game_over()
             else:
                 draw_shape(shapetype1, colour1, x1, y1)
